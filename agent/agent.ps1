@@ -65,6 +65,16 @@ if ($dlg.ShowDialog() -eq 'OK') { $dlg.SelectedPath | Set-Content (Join-Path $PS
     } elseif ($path -eq '/config.json') {
       $body='{}'; if(Test-Path $configFile){$body=Get-Content $configFile -Raw}
       $bytes=[Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
+    } elseif ($path -eq '/control') {
+      Add-Type -AssemblyName System.Windows.Forms
+      switch ($req.QueryString['command']) {
+        'lock' { rundll32.exe user32.dll,LockWorkStation }
+        'mute' { [System.Windows.Forms.SendKeys]::SendWait([char]173) }
+        'screen_off' { (Add-Type '[DllImport("user32.dll")]public static extern int SendMessage(int h,int m,int w,int l);' -Name W -PassThru)::SendMessage(-1,0x0112,0xF170,2) }
+        'shutdown' { shutdown /s /t 30 }
+        'restart' { shutdown /r /t 30 }
+      }
+      $bytes=[Text.Encoding]::UTF8.GetBytes('{"ok":true}'); $res.ContentType='application/json'
     } elseif ($path -eq '/avatar.mp4') {
       $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'avatar.mp4')); $res.ContentType='video/mp4'
     } else {
