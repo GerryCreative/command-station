@@ -90,7 +90,14 @@ if(t.includes('bloquea')){speak('Bloqueando');control('lock');return}
 speak('Va, te lo pregunto');setTimeout(()=>ask2(t),900)}function ask2(t){if(window.AndroidVoice&&AndroidVoice.openMuse){AndroidVoice.openMuse(t)}else location.href='https://muse.ai/?q='+encodeURIComponent(t)}
 async function refresh(){try{let d=await(await fetch('/metrics.json')).json();ram.textContent=Math.round(d.ram_pct)+'%';ramBar.style.width=d.ram_pct+'%';cpu.textContent=d.cpu_pct?Math.round(d.cpu_pct)+'%':'--';cpuBar.style.width=(d.cpu_pct||0)+'%'}catch(e){}}refresh();setInterval(refresh,3000);
 async function control(cmd,critical){if(critical&&!confirm('¿Seguro?'))return;
-let r=await fetch('/control?command='+cmd);alert(r.ok?'Listo':'No se pudo')}catch(e){pedidos.textContent='Cargando desde tu PC…'}}gc();setInterval(gc,60000);
+let r=await fetch('/control?command='+cmd);alert(r.ok?'Listo':'No se pudo')}
+async function sheet(gid){let t=await(await fetch('https://docs.google.com/spreadsheets/d/1Tb5okDt--hT_BTfzbghUOjp2fvmfMRlkSzRTHUCJ9DI/export?format=csv&gid='+gid)).text();return t.trim().split(/\n/).map(r=>r.split(','))}
+async function gc(){try{let ped=await sheet(1309947373);let rows=ped.slice(1).filter(r=>r.join('').trim()&&!/Entregado|Cancelado/i.test(r.join(',')));
+pedidos.innerHTML=rows.map(r=>'<div style="padding:8px;border-bottom:1px solid #fff2"><b>'+r[1]+'</b> · '+r[2]+' '+r[3]+'</div>').join('')||'Sin pedidos';
+let fil=await sheet(710096515);filamento.innerHTML=fil.slice(1).filter(r=>parseFloat(r[2])<=150).map(r=>'<div>'+r[0]+' <b>'+r[2]+' g</b><div class="gauge"><i style="width:'+Math.min(100,r[2]/10)+'%"></i></div></div>').join('');
+let ven=await sheet(0),tot=0,vals=[];ven.slice(1).forEach(r=>{let v=parseFloat((r[4]||'').replace(/[^0-9.]/g,''));if(v){tot+=v;vals.push(v)}});
+ventasTotal.textContent='$'+tot.toLocaleString('es-MX');let c=ventasChart.getContext('2d'),mx=Math.max(...vals,1);vals.slice(-10).forEach((v,i)=>{let hh=v/mx*120;c.fillStyle='#1E5BFF';c.fillRect(10+i*30,145-hh,20,hh)});
+}catch(e){pedidos.textContent='Cargando desde tu PC…'}}gc();setInterval(gc,60000);
 
 let curPage=0,tx=0;
 function goPage(n){curPage=Math.max(0,Math.min(4,n));page(curPage,document.querySelectorAll('.tabs button')[curPage])}
