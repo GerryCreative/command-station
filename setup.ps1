@@ -27,6 +27,8 @@ if ($adbCmd) { $adb=$adbCmd.Source } else {
 Write-Host 'Instalando app en el cel viejo por USB...'
 & $adb install -r "$dir\command-station.apk"
 & $adb reverse tcp:8766 tcp:8766
+Get-NetTCPConnection -LocalPort 8766 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+Start-Sleep 1
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"$dir\agent.ps1"
 Start-Sleep 2
 Start-Process 'http://127.0.0.1:8766/'
