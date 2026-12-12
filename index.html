@@ -24,15 +24,15 @@ input{width:100%;padding:11px;border-radius:12px;background:#0008;color:#fff;bor
 <main class="pg" id="pg0">
 <section class="card" style="grid-column:span 3;grid-row:span 6;padding:0"><img id="photo0" alt="Porta retrato"></section>
 <section class="card" style="grid-column:span 4;grid-row:span 3"><div class="muted">DESKTOP-JJ54JI3</div><div id="clock" class="big">--:--</div><div id="date"></div><div id="weather" class="muted">Chimalhuacán</div></section>
-<section class="card" style="grid-column:span 5;grid-row:span 3"><div class="muted" style="color:#ff8c42;font-weight:900">SPOTIFY</div><h3>Ahora suena</h3><p class="muted" id="nowPlaying">Pídeme música y te la pongo en la PC</p><div class="btns"><button onclick="spotify('play_uri','spotify:track:2JiDi0qAXsPwhPqA2qaKGt')">Música chida</button><button onclick="location.href='https://open.spotify.com/'">Abrir Spotify</button></div></section>
-<section class="card" style="grid-column:span 4;grid-row:span 1"><div class="btns4"><button>Files</button><button onclick="location.href='https://makerworld.com/'">MakerWorld</button><button onclick="ask()">Muse</button><button onclick="control('mute')">Mute</button></div></section>
+<section class="card" style="grid-column:span 5;grid-row:span 3"><div class="muted" style="color:#ff8c42;font-weight:900">SPOTIFY</div><h3>Ahora suena</h3><p class="muted" id="nowPlaying">Pídeme música y te la pongo en la PC</p><div class="btns"><button onclick="spotify('play_uri','spotify:track:2JiDi0qAXsPwhPqA2qaKGt')">Música chida</button><button onclick="spotify('open')">Abrir Spotify</button></div></section>
+<section class="card" style="grid-column:span 4;grid-row:span 1"><div class="btns4"><button onclick="openApp('Files')">Files</button><button onclick="openPC('https://makerworld.com/')">MakerWorld</button><button onclick="ask()">Muse</button><button onclick="control('mute')">Mute</button></div></section>
 <section class="card" style="grid-column:span 5;grid-row:span 3"><h3>Cola Spotify</h3><p class="muted">Queen · Polymarchs · Michael Jackson</p><div class="btns"><button onclick="spotify('play_uri','spotify:artist:1dfeR4HaWDbWqFHLkxsg1d')">Queen</button><button onclick="spotify('play_uri','spotify:playlist:2GdSfBopFShGo8GQgQKpuP')">Polymarchs</button></div></section>
 <section class="card" style="grid-column:span 4;grid-row:span 2"><div style="display:flex;gap:12px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()"></video><div><b>Hola, Gerry</b><div class="muted">Tócame para hablar</div></div></div><div class="btns" style="margin-top:8px"><button onclick="control('lock')">Bloquear</button><button onclick="control('screen_off')">Apagar pantalla</button></div></section>
 </main>
 <main class="pg" id="pg1" style="display:none">
 <section class="card" style="grid-column:span 4;grid-row:span 6"><h3>PEDIDOS</h3><div id="pedidos" class="muted">Cargando…</div></section>
 <section class="card" style="grid-column:span 4;grid-row:span 6"><h3>FILAMENTO</h3><div id="filamento" class="muted">Cargando…</div></section>
-<section class="card" style="grid-column:span 4;grid-row:span 6"><h3>VENTAS</h3><canvas id="ventasChart" width="320" height="160"></canvas><div id="ventasTotal" class="big">--</div><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Catálogo</button></section>
+<section class="card" style="grid-column:span 4;grid-row:span 6"><h3>VENTAS</h3><canvas id="ventasChart" width="320" height="160"></canvas><div id="ventasTotal" class="big">--</div><button onclick="openPC('https://gerrycreative.github.io/catalogo-gerry-creative/')">Catálogo</button></section>
 </main>
 <main class="pg" id="pg2" style="display:none">
 <section class="card" style="grid-column:span 6;grid-row:span 6"><h3>Control de medios</h3><div class="btns"><button onclick="spotify('play_pause')">Pausa</button><button onclick="spotify('next')">Siguiente</button><button onclick="control('mute')">Mute</button><button onclick="spotify('play_uri','spotify:track:2JiDi0qAXsPwhPqA2qaKGt')">Música chida</button></div></section>
@@ -41,9 +41,9 @@ input{width:100%;padding:11px;border-radius:12px;background:#0008;color:#fff;bor
 </main>
 <main class="pg" id="pg3" style="display:none">
 <section class="card" style="grid-column:span 12;grid-row:span 6"><h3>Shortcuts</h3><div class="btns4" style="gap:12px">
-<button onclick="ask()">Muse</button><button>Files</button><button>Browser</button><button onclick="location.href='https://open.spotify.com/'">Spotify</button>
-<button>Calculator</button><button>Settings</button><button>Snip</button><button>Task Manager</button>
-<button onclick="control('mute')">Mute</button><button onclick="control('screen_off')">Screen Off</button><button onclick="control('lock')">Lock</button><button onclick="location.href='https://makerworld.com/'">MakerWorld</button>
+<button onclick="ask()">Muse</button><button onclick="openApp('Files')">Files</button><button onclick="openApp('Browser')">Browser</button><button onclick="spotify('open')">Spotify</button>
+<button onclick="openApp('Calculator')">Calculator</button><button onclick="openApp('Settings')">Settings</button><button onclick="openApp('Snip')">Snip</button><button onclick="openApp('Task Manager')">Task Manager</button>
+<button onclick="control('mute')">Mute</button><button onclick="control('screen_off')">Screen Off</button><button onclick="control('lock')">Lock</button><button onclick="openPC('https://makerworld.com/')">MakerWorld</button>
 </div></section></main>
 <main class="pg" id="pg4" style="display:none">
 <section class="card" style="grid-column:span 6;grid-row:span 3"><h3>CPU</h3><div id="cpu" class="big">--</div><div class="gauge"><i id="cpuBar"></i></div></section>
@@ -113,4 +113,7 @@ async function spotify(action,q){try{await fetch('/spotify?action='+action+(q?'&
 
 async function pollTheme(){try{let d=await(await fetch('/config.json')).json();if(d.theme&&d.theme!==localStorage.getItem('cs_accent'))theme(d.theme)}catch(e){}}
 setInterval(pollTheme,2000);pollTheme();
+
+async function openPC(url){await fetch('/open?url='+encodeURIComponent(url))}
+async function openApp(name){await fetch('/app?name='+encodeURIComponent(name))}
 </script></body></html>
