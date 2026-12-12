@@ -51,6 +51,7 @@ if ($dlg.ShowDialog() -eq 'OK') { $dlg.SelectedPath | Set-Content (Join-Path $PS
         'next' { [System.Windows.Forms.SendKeys]::SendWait([char]176) }
         'prev' { [System.Windows.Forms.SendKeys]::SendWait([char]177) }
         'search' { Start-Process ("spotify:search:" + [uri]::EscapeDataString($q)) }
+        'play_uri' { Start-Process $q; Start-Sleep 3; [System.Windows.Forms.SendKeys]::SendWait([char]179) }
         default { Start-Process 'spotify:' }
       }
       $body = @{ok=$true; action=$action} | ConvertTo-Json
