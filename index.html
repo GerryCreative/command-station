@@ -22,8 +22,20 @@ input{width:100%;padding:13px;border-radius:14px;border:1px solid #fff3;backgrou
 </style></head><body>
 <header><div class="logo">GERRY <span>COMMAND</span><div class="muted">Estación inteligente · LAN local</div></div>
 <div style="text-align:right"><div id="clock">--:--</div><div id="date"></div><div class="muted">Chimalhuacán · clima en vivo al conectar</div></div></header>
-<nav class="tabs"><button>Gaming</button><button>Trabajo</button><button>Streaming</button><button>Personal</button><button>Monitor</button></nav>
-<main class="grid">
+<nav class="tabs"><button onclick="page(0)">Principal</button><button onclick="page(1)">Gerry Creative</button><button onclick="page(2)">PC / Gaming</button><button onclick="page(3)">Personal</button></nav>
+<main class="grid pg" id="pg0">
+<section class="card" style="grid-row:span 2"><h3>Tu foto</h3><img id="photo0" style="width:100%;height:320px;object-fit:cover;border-radius:16px;background:#0005"><p class="muted">Tu foto con Geraldine, como en PhoneBox. Se cambia sola desde tu carpeta.</p></section>
+<section class="card"><div id="clock2" class="big">--:--</div><div id="date2" class="muted"></div><div id="weather" class="muted">Chimalhuacán · cargando clima…</div></section>
+<section class="card"><div style="display:flex;gap:14px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()"></video><div><div class="big">Hola, Gerry</div><div class="muted">Tócame para hablar conmigo</div></div></div><p><input id="q" placeholder="Pregúntame…"></p><div class="btns"><button onclick="ask()">Preguntar</button><button onclick="voice()">Hablar</button></div><p class="muted" id="ans"></p></section>
+<section class="card"><h3>Spotify</h3><p class="muted">Tu música, como en PhoneBox</p><div class="btns"><button onclick="location.href='https://open.spotify.com/'">Abrir Spotify</button><button onclick="ask2('Pon música chida en Spotify')">Música chida</button></div></section>
+<section class="card"><h3>Botones</h3><div class="btns"><button onclick="control('lock')">Bloquear</button><button onclick="control('screen_off')">Apagar pantalla</button><button onclick="ask()">Muse</button><button onclick="control('mute')">Mute</button></div></section>
+</main>
+<main class="grid pg" id="pg1" style="display:none">
+<section class="card ai"><h3>Pedidos</h3><div id="pedidos" class="muted">Cargando pedidos…</div></section>
+<section class="card"><h3>Filamento bajo</h3><div id="filamento" class="muted">Cargando…</div></section>
+<section class="card"><h3>Ventas / Catálogo</h3><div class="btns"><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Catálogo</button><button onclick="ask2('¿Cómo van las ventas?')">Ventas</button><button>Bambu Studio</button><button>MakerWorld</button></div></section>
+</main>
+<main class="grid pg" id="pg2" style="display:none">
 <section class="card ai"><div style="display:flex;gap:16px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()" title="Hablar con Muse"></video><div><div class="big">Hola, Gerry</div><div class="muted">Soy tu asistente. Pregúntame por voz o texto.</div></div></div>
 <p><input id="q" placeholder="Escribe o dicta tu pregunta…"></p>
 <div class="btns"><button onclick="ask()">Preguntar a Muse</button><button onclick="voice()">🎙 Hablar</button></div>
@@ -36,9 +48,17 @@ input{width:100%;padding:13px;border-radius:14px;border:1px solid #fff3;backgrou
 <section class="card"><h3>Porta retrato</h3><img id="photo" alt="Tus fotos"><p><input type="file" accept="image/*" multiple onchange="loadPhotos(event)"></p><p class="muted">Elige fotos de tu PC/cel y se cambian solas cada 30 s. En la versión PC, lee tu carpeta local.</p></section>
 <section class="card"><h3>Gerry Creative</h3><p>Pedidos, filamento y ventas desde tu hoja, igual que en PhoneBox.</p><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Abrir catálogo</button></section>
 </main>
+<main class="grid pg" id="pg3" style="display:none">
+<section class="card ai"><h3>Porta retrato</h3><img id="photo" style="width:100%;height:300px;object-fit:cover;border-radius:16px"><p><input type="file" accept="image/*" multiple onchange="loadPhotos(event)"></p></section>
+<section class="card"><h3>Agenda</h3><p class="muted" id="agenda"></p><button onclick="ask2('¿Qué tengo hoy?')">Preguntarme</button></section>
+</main>
 <script>
-function tick(){let d=new Date();clock.textContent=d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});date.textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,1000);
-let photos=[],i=0;function loadPhotos(e){photos=[...e.target.files].map(f=>URL.createObjectURL(f));show()}function show(){if(photos.length){photo.src=photos[i++%photos.length]}}setInterval(show,30000);
+function page(n){document.querySelectorAll('.pg').forEach((e,i)=>e.style.display=i==n?'grid':'none')}
+function ask2(t){location.href='https://muse.ai/?q='+encodeURIComponent(t)}
+async function weatherLoad(){try{let d=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.43&longitude=-98.95&current=temperature_2m,weather_code')).json();weather.textContent='Chimalhuacán · '+Math.round(d.current.temperature_2m)+'°C'}catch(e){weather.textContent='Chimalhuacán'}}weatherLoad();
+
+function tick(){let d=new Date();clock.textContent=d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});if(window.clock2){clock2.textContent=clock.textContent;date2.textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})} date.textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,1000);
+let photos=[],i=0;function loadPhotos(e){photos=[...e.target.files].map(f=>URL.createObjectURL(f));show()}function show(){if(photos.length){let src=photos[i++%photos.length];photo.src=src;let p0=document.getElementById('photo0');if(p0)p0.src=src}}setInterval(show,30000);
 function ask(){let v=q.value.trim();if(v)location.href='https://muse.ai/?q='+encodeURIComponent(v);else location.href='https://muse.ai/'}
 function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){ans.textContent='Este navegador no deja dictado aquí, ábrelo en Chrome.';return}let r=new R();r.lang='es-MX';r.onresult=e=>{q.value=e.results[0][0].transcript;ask()};r.start()}
 async function refresh(){try{let d=await(await fetch('/metrics.json')).json();
