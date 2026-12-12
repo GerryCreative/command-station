@@ -116,4 +116,7 @@ setInterval(pollTheme,2000);pollTheme();
 
 async function openPC(url){await fetch('/open?url='+encodeURIComponent(url))}
 async function openApp(name){await fetch('/app?name='+encodeURIComponent(name))}
+
+async function nowPlayingLoad(){try{let d=await(await fetch('/now-playing')).json();if(d.title)nowPlaying.textContent=d.title+' · '+d.artist}catch(e){}}
+nowPlayingLoad();setInterval(nowPlayingLoad,3000);
 </script></body></html>
