@@ -13,9 +13,9 @@ $expected=((Get-Content "$dir\SHA256SUMS.txt" -Raw) -split '\s+')[0].ToLower()
 $actual=(Get-FileHash "$dir\command-station.apk" -Algorithm SHA256).Hash.ToLower()
 if ($expected -ne $actual) { throw "Hash no coincide. No instalo nada. Esperado $expected, obtenido $actual" }
 Write-Host 'Hash verificado.' -ForegroundColor Green
-Invoke-WebRequest "$raw/index.html" -OutFile "$dir\index.html"
+Invoke-WebRequest "$raw/index.html?v=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" -OutFile "$dir\index.html"
 Invoke-WebRequest "$raw/avatar.mp4" -OutFile "$dir\avatar.mp4"
-Invoke-WebRequest "$raw/agent/agent.ps1" -OutFile "$dir\agent.ps1"
+Invoke-WebRequest "$raw/agent/agent.ps1?v=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" -OutFile "$dir\agent.ps1"
 $adbCmd=Get-Command adb -ErrorAction SilentlyContinue
 if ($adbCmd) { $adb=$adbCmd.Source } else {
   Write-Host 'Descargando ADB oficial de Google...' -ForegroundColor Cyan
