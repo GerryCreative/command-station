@@ -1,0 +1,43 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+      - name: Hash
+        run: |
+          APK=$(find android -name "*.apk" | head -1)
+          echo "$APK"
+          sha256sum "$APK" | tee SHA256SUMS.txt
+          cp "$APK" command-station.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: command-station
+          path: |
+            command-station.apk
+            SHA256SUMS.txt
+            index.html
+            avatar.mp4
+            agent/agent.py
+            setup.ps1
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            command-station.apk
+            SHA256SUMS.txt
