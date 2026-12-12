@@ -75,6 +75,20 @@ if ($dlg.ShowDialog() -eq 'OK') { $dlg.SelectedPath | Set-Content (Join-Path $PS
         'restart' { shutdown /r /t 30 }
       }
       $bytes=[Text.Encoding]::UTF8.GetBytes('{"ok":true}'); $res.ContentType='application/json'
+    } elseif ($path -eq '/open') {
+      $url=$req.QueryString['url']
+      if ($url -match '^https://(makerworld\.com|gerrycreative\.github\.io|open\.spotify\.com|muse\.ai)') { Start-Process $url }
+      $bytes=[Text.Encoding]::UTF8.GetBytes('{"ok":true}'); $res.ContentType='application/json'
+    } elseif ($path -eq '/app') {
+      switch ($req.QueryString['name']) {
+        'Files' { Start-Process explorer.exe }
+        'Browser' { Start-Process 'https://www.google.com' }
+        'Calculator' { Start-Process calc.exe }
+        'Settings' { Start-Process 'ms-settings:' }
+        'Snip' { Start-Process 'ms-screenclip:' }
+        'Task Manager' { Start-Process taskmgr.exe }
+      }
+      $bytes=[Text.Encoding]::UTF8.GetBytes('{"ok":true}'); $res.ContentType='application/json'
     } elseif ($path -eq '/avatar.mp4') {
       $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'avatar.mp4')); $res.ContentType='video/mp4'
     } else {
