@@ -39,6 +39,11 @@ class MainActivity : Activity() {
         setContentView(web)
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else web.loadUrl(URL)
+    }
+
     override fun onDestroy() { handler.removeCallbacksAndMessages(null); super.onDestroy() }
 
     companion object { const val URL = "http://127.0.0.1:8766/" }
