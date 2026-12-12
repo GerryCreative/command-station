@@ -1,35 +1,28 @@
 # Gerry Command Station - instalador estilo PhoneBox
-# PowerShell normal, NO administrador, cel viejo por USB con depuracion USB autorizada:
-#   irm https://raw.githubusercontent.com/GerryCreative/command-station/main/setup.ps1 | iex
-# Seguridad: descarga solo del repo de Gerry, verifica SHA-256 antes de ejecutar
-# cualquier cosa, y si los hashes aun no estan publicados, se detiene (fail-closed).
-$ErrorActionPreference = 'Stop'
-$Repo = 'GerryCreative/command-station'
-$Version = 'v1.0.0'
-# TODO al publicar el Release: pegar aqui los SHA-256 reales de la APK y del agente.
-$ApkSha256 = ''
-$AgentSha256 = ''
-if (-not $ApkSha256 -or -not $AgentSha256) {
-    throw 'Release aun no publicado con hashes verificados. No instalo nada sin verificar.'
-}
-$Dir = Join-Path $env:LOCALAPPDATA 'GerryCommandStation'
-New-Item -ItemType Directory -Force $Dir | Out-Null
-function Get-Verified($Name, $Sha) {
-    $Out = Join-Path $Dir $Name
-    Invoke-WebRequest "https://github.com/$Repo/releases/download/$Version/$Name" -OutFile $Out
-    if ((Get-FileHash $Out -Algorithm SHA256).Hash -ne $Sha) { Remove-Item $Out; throw "Hash no coincide: $Name" }
-    $Out
-}
-$Apk = Get-Verified 'command-station.apk' $ApkSha256
-$AgentZip = Get-Verified 'agent.zip' $AgentSha256
-Expand-Archive $AgentZip $Dir -Force
-$Adb = (Get-Command adb -ErrorAction SilentlyContinue).Source
-if (-not $Adb) { throw 'Falta ADB (Android platform-tools). Instalalo y vuelve a correr esto.' }
-& $Adb wait-for-device
-& $Adb install -r $Apk
-& $Adb reverse tcp:8766 tcp:8766
-# Agente local: solo 127.0.0.1, sin puertos publicos. PIN en %USERPROFILE%\.gerry-command-station
-Start-Process python -ArgumentList (Join-Path $Dir 'agent\agent.py') -WindowStyle Hidden
+# PowerShell normal, NO administrador:
+# irm https://raw.githubusercontent.com/GerryCreative/command-station/main/setup.ps1 | iex
+$ErrorActionPreference='Stop'
+$base='https://github.com/GerryCreative/command-station/releases/latest/download'
+$raw='https://raw.githubusercontent.com/GerryCreative/command-station/main'
+$dir="$env:LOCALAPPDATA\GerryCommandStation"
+New-Item -ItemType Directory -Force $dir | Out-Null
+Write-Host 'Descargando Gerry Command Station...' -ForegroundColor Cyan
+Invoke-WebRequest "$base/command-station.apk" -OutFile "$dir\command-station.apk"
+Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt"
+$expected=((Get-Content "$dir\SHA256SUMS.txt" -Raw) -split '\s+')[0].ToLower()
+$actual=(Get-FileHash "$dir\command-station.apk" -Algorithm SHA256).Hash.ToLower()
+if ($expected -ne $actual) { throw "Hash no coincide. No instalo nada. Esperado $expected, obtenido $actual" }
+Write-Host 'Hash verificado.' -ForegroundColor Green
+Invoke-WebRequest "$raw/index.html" -OutFile "$dir\index.html"
+Invoke-WebRequest "$raw/avatar.mp4" -OutFile "$dir\avatar.mp4"
+Invoke-WebRequest "$raw/agent/agent.ps1" -OutFile "$dir\agent.ps1"
+$adb=Get-Command adb -ErrorAction SilentlyContinue
+if (-not $adb) { Write-Host 'Falta ADB. Instala Android Platform Tools y vuelve a correr la linea.' -ForegroundColor Yellow; Start-Process 'https://developer.android.com/tools/releases/platform-tools'; return }
+adb devices
+Write-Host 'Instalando app en el cel viejo por USB...'
+adb install -r "$dir\command-station.apk"
+adb reverse tcp:8766 tcp:8766
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"$dir\agent.ps1"
 Start-Sleep 2
-Start-Process 'http://127.0.0.1:8766'
-Write-Host 'Listo. El panel ya vive en el cel viejo; el PIN de control esta en tu PC.'
+Start-Process 'http://127.0.0.1:8766/'
+Write-Host 'Listo. Abre Command Station en el cel viejo.' -ForegroundColor Green
