@@ -16,6 +16,10 @@ input{width:100%;padding:11px;border-radius:12px;background:#0008;color:#fff;bor
 #voiceOverlay{position:fixed;inset:0;background:#000d;z-index:99;display:none;place-items:center;text-align:center}
 #voiceOverlay video{width:220px;height:220px;border-radius:50%;object-fit:cover;box-shadow:0 0 70px #1E5BFF;animation:pulse 1.2s infinite}
 .wave{font-size:34px;letter-spacing:6px;color:#7db4ff;animation:pulse 1s infinite}
+:root{--accent:#1E5BFF}
+.card{border-radius:16px;background:linear-gradient(145deg,#17171f,#0a0f24)}
+.tabs button.on{background:var(--accent)}
+#settings{position:fixed;inset:0;background:#000e;z-index:98;display:none;place-items:center}
 </style></head><body>
 <main class="pg" id="pg0">
 <section class="card" style="grid-column:span 3;grid-row:span 6;padding:0"><img id="photo0" alt="Porta retrato"></section>
@@ -50,10 +54,18 @@ input{width:100%;padding:11px;border-radius:12px;background:#0008;color:#fff;bor
 <div id="voiceOverlay"><div><video src="avatar.mp4" autoplay muted loop playsinline></video>
 <h2 id="voiceTitle">Te escucho, Gerry…</h2><div class="wave">● ● ● ● ●</div><p id="voiceText" class="muted">Habla ahora</p>
 <button style="width:auto;padding:12px 22px" onclick="closeVoice()">Cerrar</button></div></div>
-<nav class="tabs"><button class="on" onclick="page(0,this)">Home</button><button onclick="page(1,this)">Gerry Creative</button><button onclick="page(2,this)">Música</button><button onclick="page(3,this)">Shortcuts</button><button onclick="page(4,this)">System</button></nav>
+<div id="settings"><div class="card" style="width:min(620px,92vw)">
+<h2>Personalizar a tu gusto</h2>
+<p class="muted">Tema</p><div class="btns4">
+<button onclick="theme('#1E5BFF')">Azul GC</button><button onclick="theme('#14b8a6')">Turquesa PhoneBox</button>
+<button onclick="theme('#a855f7')">Morado</button><button onclick="theme('#f97316')">Naranja</button></div>
+<p class="muted">Porta retrato</p><p id="folderInfo" class="muted">Carpeta: cargando…</p>
+<button onclick="chooseFolder()">Elegir carpeta de fotos en la PC</button>
+<p><button onclick="settings.style.display='none'">Cerrar</button></p></div></div>
+<nav class="tabs"><button class="on" onclick="page(0,this)">Home</button><button onclick="page(1,this)">Gerry Creative</button><button onclick="page(2,this)">Música</button><button onclick="page(3,this)">Shortcuts</button><button onclick="page(4,this)">System</button><button onclick="openSettings()">⚙ Personalizar</button></nav>
 <input id="q" style="display:none"><p id="ans" style="display:none"></p><img id="photo" style="display:none">
 <script>
-function page(n,b){document.querySelectorAll('.pg').forEach((e,i)=>e.style.display=i==n?'grid':'none');document.querySelectorAll('.tabs button').forEach(e=>e.classList.remove('on'));b.classList.add('on')}
+function page(n,b){curPage=n;document.querySelectorAll('.pg').forEach((e,i)=>e.style.display=i==n?'grid':'none');document.querySelectorAll('.tabs button').forEach(e=>e.classList.remove('on'));b.classList.add('on')}
 function tick(){let d=new Date();clock.textContent=d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',second:'2-digit'});date.textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,1000);
 async function w(){try{let d=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.422&longitude=-98.95&current=temperature_2m')).json();weather.textContent=Math.round(d.current.temperature_2m)+'° · Chimalhuacán'}catch(e){}}w();
 let photos=[];function show(){if(photos.length){photo0.src=photos[Math.floor(Math.random()*photos.length)]}}setInterval(show,15000);
@@ -86,4 +98,14 @@ let fil=await sheet(710096515);filamento.innerHTML=fil.slice(1).filter(r=>parseF
 let ven=await sheet(0),tot=0,vals=[];ven.slice(1).forEach(r=>{let v=parseFloat((r[4]||'').replace(/[^0-9.]/g,''));if(v){tot+=v;vals.push(v)}});
 ventasTotal.textContent='$'+tot.toLocaleString('es-MX');let c=ventasChart.getContext('2d'),mx=Math.max(...vals,1);vals.slice(-10).forEach((v,i)=>{let h=v/mx*120;c.fillStyle='#1E5BFF';c.fillRect(10+i*30,145-h,20,h)});
 }catch(e){pedidos.textContent='Cargando desde tu PC…'}}gc();setInterval(gc,60000);
+
+let curPage=0,tx=0;
+function goPage(n){curPage=Math.max(0,Math.min(4,n));page(curPage,document.querySelectorAll('.tabs button')[curPage])}
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)goPage(curPage+(dx<0?1:-1))},{passive:true});
+function theme(c){document.documentElement.style.setProperty('--accent',c);localStorage.setItem('cs_accent',c)}
+theme(localStorage.getItem('cs_accent')||'#1E5BFF');
+async function openSettings(){settings.style.display='grid';try{let d=await(await fetch('/photos.json')).json();folderInfo.textContent='Carpeta: '+d.folder+' · '+d.photos.length+' fotos'}catch(e){folderInfo.textContent='Agente no responde, corre la linea de instalacion'}}
+async function chooseFolder(){folderInfo.textContent='Elige la carpeta en la ventana que se abrio en tu PC…';
+try{let d=await(await fetch('/choose-folder',{method:'POST'})).json();folderInfo.textContent='Carpeta: '+d.folder;agentPhotos()}catch(e){folderInfo.textContent='No se pudo abrir el selector en la PC'}}
 </script></body></html>
