@@ -89,6 +89,16 @@ if ($dlg.ShowDialog() -eq 'OK') { $dlg.SelectedPath | Set-Content (Join-Path $PS
         'Task Manager' { Start-Process taskmgr.exe }
       }
       $bytes=[Text.Encoding]::UTF8.GetBytes('{"ok":true}'); $res.ContentType='application/json'
+    } elseif ($path -eq '/now-playing') {
+      # Sesion multimedia de Windows, igual que PhoneBox: titulo/artista de Spotify en la PC
+      $body='{"title":"","artist":""}'
+      try {
+        Add-Type -AssemblyName System.Runtime.WindowsRuntime
+        $mgr=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]::RequestAsync().GetAwaiter().GetResult()
+        $session=$mgr.GetCurrentSession()
+        if($session){$props=$session.TryGetMediaPropertiesAsync().GetAwaiter().GetResult();$body=@{title=$props.Title;artist=$props.Artist;album=$props.AlbumTitle}|ConvertTo-Json}
+      } catch {}
+      $bytes=[Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
     } elseif ($path -eq '/avatar.mp4') {
       $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'avatar.mp4')); $res.ContentType='video/mp4'
     } else {
