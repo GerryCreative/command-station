@@ -1,91 +1,66 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gerry Command Station</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial;background:radial-gradient(1000px 600px at 80% 0,#1E5BFF33,transparent),linear-gradient(135deg,#050816,#120178 55%,#07102e);color:#fff;min-height:100vh;overflow-x:hidden}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px}
-.logo{font-weight:900;letter-spacing:.08em}.logo span{color:#7db4ff}
-#clock{font-size:42px;font-weight:800}#date{opacity:.85}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;padding:0 18px 18px}
-.card{background:#ffffff14;border:1px solid #ffffff2a;border-radius:22px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 20px 50px #0006;animation:rise .7s both}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.gauge{height:10px;background:#fff2;border-radius:99px;overflow:hidden}.gauge i{display:block;height:100%;background:linear-gradient(90deg,#1E5BFF,#00e5ff);border-radius:99px;transition:width .8s}
-.big{font-size:38px;font-weight:900}.muted{opacity:.8}
-button{background:#1E5BFF;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.15)}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#photo{width:100%;height:220px;object-fit:cover;border-radius:16px;background:#0005}
-.ai{grid-column:span 2}.orb{width:110px;height:110px;object-fit:cover;cursor:pointer;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#1E5BFF 45%,#120178);box-shadow:0 0 40px #1E5BFF;animation:pulse 2.4s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-input{width:100%;padding:13px;border-radius:14px;border:1px solid #fff3;background:#0006;color:#fff}
-.tabs{display:flex;gap:10px;padding:0 18px 14px;flex-wrap:wrap}.tabs button{background:#fff2}
-@media (orientation:landscape){.grid{grid-template-columns:repeat(3,1fr)}header{padding:10px 18px}#clock{font-size:32px}.card{padding:14px}}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerry Command Station</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#000;color:#fff;height:100vh;overflow:hidden}
+.tabs{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:9}
+.tabs button{background:#1c1c22;color:#fff;border:1px solid #333;border-radius:99px;padding:8px 14px;font-weight:800}
+.tabs button.on{background:#1E5BFF}
+.pg{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(6,1fr);gap:8px;height:100vh;padding:10px 10px 48px}
+.card{background:linear-gradient(145deg,#15151d,#0b1026);border:1px solid #ffffff22;border-radius:18px;padding:14px;overflow:hidden;box-shadow:0 10px 30px #000}
+.big{font-size:clamp(28px,5vw,54px);font-weight:900}.muted{opacity:.75}button{background:#1E5BFF;color:#fff;border:0;border-radius:14px;padding:12px;font-weight:800;width:100%}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btns4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gauge{height:9px;background:#fff2;border-radius:99px;overflow:hidden}.gauge i{display:block;height:100%;background:linear-gradient(90deg,#120178,#1E5BFF,#00e5ff)}
+.orb{width:92px;height:92px;object-fit:cover;border-radius:50%;box-shadow:0 0 34px #1E5BFF;animation:pulse 2.4s infinite;cursor:pointer}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#photo0,#photo{width:100%;height:100%;object-fit:cover;border-radius:14px}
+input{width:100%;padding:11px;border-radius:12px;background:#0008;color:#fff;border:1px solid #fff3}
 </style></head><body>
-<header><div class="logo">GERRY <span>COMMAND</span><div class="muted">Estación inteligente · LAN local</div></div>
-<div style="text-align:right"><div id="clock">--:--</div><div id="date"></div><div class="muted">Chimalhuacán · clima en vivo al conectar</div></div></header>
-<nav class="tabs"><button onclick="page(0)">Principal</button><button onclick="page(1)">Gerry Creative</button><button onclick="page(2)">PC / Gaming</button><button onclick="page(3)">Personal</button></nav>
-<main class="grid pg" id="pg0">
-<section class="card" style="grid-row:span 2"><h3>Tu foto</h3><img id="photo0" style="width:100%;height:320px;object-fit:cover;border-radius:16px;background:#0005"><p class="muted">Tu foto con Geraldine, como en PhoneBox. Se cambia sola desde tu carpeta.</p></section>
-<section class="card"><div id="clock2" class="big">--:--</div><div id="date2" class="muted"></div><div id="weather" class="muted">Chimalhuacán · cargando clima…</div></section>
-<section class="card"><div style="display:flex;gap:14px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()"></video><div><div class="big">Hola, Gerry</div><div class="muted">Tócame para hablar conmigo</div></div></div><p><input id="q" placeholder="Pregúntame…"></p><div class="btns"><button onclick="ask()">Preguntar</button><button onclick="voice()">Hablar</button></div><p class="muted" id="ans"></p></section>
-<section class="card"><h3>Spotify</h3><p class="muted">Tu música, como en PhoneBox</p><div class="btns"><button onclick="location.href='https://open.spotify.com/'">Abrir Spotify</button><button onclick="ask2('Pon música chida en Spotify')">Música chida</button></div></section>
-<section class="card"><h3>Botones</h3><div class="btns"><button onclick="control('lock')">Bloquear</button><button onclick="control('screen_off')">Apagar pantalla</button><button onclick="ask()">Muse</button><button onclick="control('mute')">Mute</button></div></section>
+<main class="pg" id="pg0">
+<section class="card" style="grid-column:span 3;grid-row:span 6;padding:0"><img id="photo0" alt="Porta retrato"></section>
+<section class="card" style="grid-column:span 4;grid-row:span 3"><div class="muted">DESKTOP-JJ54JI3</div><div id="clock" class="big">--:--</div><div id="date"></div><div id="weather" class="muted">Chimalhuacán</div></section>
+<section class="card" style="grid-column:span 5;grid-row:span 3"><div class="muted" style="color:#ff8c42;font-weight:900">SPOTIFY</div><h3>Ahora suena</h3><p class="muted" id="nowPlaying">Pídeme música y te la pongo en la PC</p><div class="btns"><button onclick="ask2('Pon música chida en Spotify')">Música chida</button><button onclick="location.href='https://open.spotify.com/'">Abrir Spotify</button></div></section>
+<section class="card" style="grid-column:span 4;grid-row:span 1"><div class="btns4"><button>Files</button><button onclick="location.href='https://makerworld.com/'">MakerWorld</button><button onclick="ask()">Muse</button><button onclick="control('mute')">Mute</button></div></section>
+<section class="card" style="grid-column:span 5;grid-row:span 3"><h3>Cola Spotify</h3><p class="muted">Queen · Polymarchs · Michael Jackson</p><div class="btns"><button onclick="ask2('Pon Queen en Spotify')">Queen</button><button onclick="ask2('Pon Polymarchs en Spotify')">Polymarchs</button></div></section>
+<section class="card" style="grid-column:span 4;grid-row:span 2"><div style="display:flex;gap:12px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()"></video><div><b>Hola, Gerry</b><div class="muted">Tócame para hablar</div></div></div><div class="btns" style="margin-top:8px"><button onclick="control('lock')">Bloquear</button><button onclick="control('screen_off')">Apagar pantalla</button></div></section>
 </main>
-<main class="grid pg" id="pg1" style="display:none">
-<section class="card ai"><h3>Pedidos</h3><div id="pedidos" class="muted">Cargando pedidos…</div></section>
-<section class="card"><h3>Filamento bajo</h3><div id="filamento" class="muted">Cargando…</div></section>
-<section class="card"><h3>Ventas</h3><canvas id="ventasChart" width="320" height="140"></canvas><div id="ventasTotal" class="big">--</div></section><section class="card"><h3>Catálogo</h3><div class="btns"><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Catálogo</button><button onclick="ask2('¿Cómo van las ventas?')">Ventas</button><button>Bambu Studio</button><button>MakerWorld</button></div></section>
+<main class="pg" id="pg1" style="display:none">
+<section class="card" style="grid-column:span 4;grid-row:span 6"><h3>PEDIDOS</h3><div id="pedidos" class="muted">Cargando…</div></section>
+<section class="card" style="grid-column:span 4;grid-row:span 6"><h3>FILAMENTO</h3><div id="filamento" class="muted">Cargando…</div></section>
+<section class="card" style="grid-column:span 4;grid-row:span 6"><h3>VENTAS</h3><canvas id="ventasChart" width="320" height="160"></canvas><div id="ventasTotal" class="big">--</div><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Catálogo</button></section>
 </main>
-<main class="grid pg" id="pg2" style="display:none">
-<section class="card ai"><div style="display:flex;gap:16px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()" title="Hablar con Muse"></video><div><div class="big">Hola, Gerry</div><div class="muted">Soy tu asistente. Pregúntame por voz o texto.</div></div></div>
-<p><input id="q" placeholder="Escribe o dicta tu pregunta…"></p>
-<div class="btns"><button onclick="ask()">Preguntar a Muse</button><button onclick="voice()">🎙 Hablar</button></div>
-<p class="muted" id="ans">La IA real soy yo, Muse, conectada por internet. No corre dentro del cel viejo, por eso responde como yo y no como un modelo chiquito local.</p></section>
-
-<section class="card"><h3>CPU</h3><div class="big" id="cpu">--°C</div><div class="gauge"><i id="cpuBar" style="width:35%"></i></div><p class="muted">Uso, temperatura y ventilador desde LibreHardwareMonitor</p></section>
-<section class="card"><h3>GPU / FPS</h3><div class="big" id="fps">-- FPS</div><div class="gauge"><i style="width:55%"></i></div><p class="muted">FPS desde RTSS, GPU temp y consumo</p></section>
-<section class="card"><h3>RAM / Red</h3><div class="big" id="ram">--%</div><div class="gauge"><i id="ramBar" style="width:45%"></i></div><p class="muted">RAM, disco, subida y bajada en tiempo real</p></section>
-<section class="card"><h3>Control PC</h3><div class="btns"><button onclick="control('lock')">Bloquear</button><button>Spotify</button><button>Bambu Studio</button><button>Dashboard</button><button onclick="control('shutdown',true)">Apagar</button><button onclick="control('restart',true)">Reiniciar</button></div><p class="muted">Solo comandos pre-autorizados, con confirmación.</p></section>
-<section class="card"><h3>Porta retrato</h3><img id="photo" alt="Tus fotos"><p><input type="file" accept="image/*" multiple onchange="loadPhotos(event)"></p><p class="muted">Elige fotos de tu PC/cel y se cambian solas cada 30 s. En la versión PC, lee tu carpeta local.</p></section>
-<section class="card"><h3>Gerry Creative</h3><p>Pedidos, filamento y ventas desde tu hoja, igual que en PhoneBox.</p><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Abrir catálogo</button></section>
+<main class="pg" id="pg2" style="display:none">
+<section class="card" style="grid-column:span 6;grid-row:span 6"><h3>Control de medios</h3><div class="btns"><button onclick="ask2('Pausa Spotify')">Pausa</button><button onclick="ask2('Siguiente canción en Spotify')">Siguiente</button><button onclick="control('mute')">Mute</button><button onclick="ask2('Pon música chida en Spotify')">Música chida</button></div></section>
+<section class="card" style="grid-column:span 6;grid-row:span 3"><h3>Cola Spotify</h3><p class="muted">Pídeme qué poner</p></section>
+<section class="card" style="grid-column:span 6;grid-row:span 3"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()"></video> <b>Habla conmigo</b></section>
 </main>
-<main class="grid pg" id="pg3" style="display:none">
-<section class="card ai"><h3>Porta retrato</h3><img id="photo" style="width:100%;height:300px;object-fit:cover;border-radius:16px"><p><input type="file" accept="image/*" multiple onchange="loadPhotos(event)"></p></section>
-<section class="card"><h3>Agenda</h3><p class="muted" id="agenda"></p><button onclick="ask2('¿Qué tengo hoy?')">Preguntarme</button></section>
+<main class="pg" id="pg3" style="display:none">
+<section class="card" style="grid-column:span 12;grid-row:span 6"><h3>Shortcuts</h3><div class="btns4" style="gap:12px">
+<button onclick="ask()">Muse</button><button>Files</button><button>Browser</button><button onclick="location.href='https://open.spotify.com/'">Spotify</button>
+<button>Calculator</button><button>Settings</button><button>Snip</button><button>Task Manager</button>
+<button onclick="control('mute')">Mute</button><button onclick="control('screen_off')">Screen Off</button><button onclick="control('lock')">Lock</button><button onclick="location.href='https://makerworld.com/'">MakerWorld</button>
+</div></section></main>
+<main class="pg" id="pg4" style="display:none">
+<section class="card" style="grid-column:span 6;grid-row:span 3"><h3>CPU</h3><div id="cpu" class="big">--</div><div class="gauge"><i id="cpuBar"></i></div></section>
+<section class="card" style="grid-column:span 6;grid-row:span 3"><h3>GPU / FPS</h3><div id="fps" class="big">--</div></section>
+<section class="card" style="grid-column:span 6;grid-row:span 3"><h3>RAM / Discos</h3><div id="ram" class="big">--%</div><div class="gauge"><i id="ramBar"></i></div></section>
+<section class="card" style="grid-column:span 6;grid-row:span 3"><h3>Red</h3><p class="muted">Monitoreo local en tu PC</p><button onclick="control('shutdown',true)">Apagar PC</button></section>
 </main>
+<nav class="tabs"><button class="on" onclick="page(0,this)">Home</button><button onclick="page(1,this)">Gerry Creative</button><button onclick="page(2,this)">Música</button><button onclick="page(3,this)">Shortcuts</button><button onclick="page(4,this)">System</button></nav>
+<input id="q" style="display:none"><p id="ans" style="display:none"></p><img id="photo" style="display:none">
 <script>
-function page(n){document.querySelectorAll('.pg').forEach((e,i)=>e.style.display=i==n?'grid':'none')}
-function ask2(t){location.href='https://muse.ai/?q='+encodeURIComponent(t)}
-async function weatherLoad(){try{let d=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.43&longitude=-98.95&current=temperature_2m,weather_code')).json();weather.textContent='Chimalhuacán · '+Math.round(d.current.temperature_2m)+'°C'}catch(e){weather.textContent='Chimalhuacán'}}weatherLoad();
-
-function tick(){let d=new Date();clock.textContent=d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});if(window.clock2){clock2.textContent=clock.textContent;date2.textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})} date.textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,1000);
-let photos=[],i=0;function loadPhotos(e){photos=[...e.target.files].map(f=>URL.createObjectURL(f));show()}function show(){if(photos.length){let src=photos[i++%photos.length];photo.src=src;let p0=document.getElementById('photo0');if(p0)p0.src=src}}setInterval(show,30000);
-function ask(){let v=q.value.trim();if(v)location.href='https://muse.ai/?q='+encodeURIComponent(v);else location.href='https://muse.ai/'}
-function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){ans.textContent='Este navegador no deja dictado aquí, ábrelo en Chrome.';return}let r=new R();r.lang='es-MX';r.onresult=e=>{q.value=e.results[0][0].transcript;ask()};r.start()}
-async function refresh(){try{let d=await(await fetch('/metrics.json')).json();
-cpu.textContent=d.cpu_temp!=null?d.cpu_temp+'°C':(d.cpu_pct!=null?Math.round(d.cpu_pct)+'%':'--');
-cpuBar.style.width=(d.cpu_pct||0)+'%';
-ram.textContent=d.ram_pct!=null?Math.round(d.ram_pct)+'%':'--%';ramBar.style.width=(d.ram_pct||0)+'%';
-fps.textContent=d.fps!=null?d.fps+' FPS':(d.gpu_temp!=null?d.gpu_temp+'°C GPU':'-- FPS');
-}catch(e){}}refresh();setInterval(refresh,3000);
-async function agentPhotos(){try{let d=await(await fetch('/photos.json')).json();
-if(d.photos.length){photos=d.photos.map(n=>'/photo?name='+encodeURIComponent(n));show()}}catch(e){}}
-agentPhotos();setInterval(agentPhotos,60000);
-async function control(cmd,critical){if(critical&&!confirm('¿Seguro? '+cmd+' en 30 s. Puedes cancelar.'))return;
-let pin=localStorage.getItem('cs_pin')||prompt('PIN de emparejamiento (está en tu PC, carpeta .gerry-command-station)');
-if(!pin)return;let r=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json','X-Command-Pin':pin},
-body:JSON.stringify({command:cmd,confirm:!!critical})});
-if(r.ok){localStorage.setItem('cs_pin',pin);ans.textContent='Listo: '+cmd}else{localStorage.removeItem('cs_pin');ans.textContent='No se pudo: '+(await r.json()).error}}
-
+function page(n,b){document.querySelectorAll('.pg').forEach((e,i)=>e.style.display=i==n?'grid':'none');document.querySelectorAll('.tabs button').forEach(e=>e.classList.remove('on'));b.classList.add('on')}
+function tick(){let d=new Date();clock.textContent=d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',second:'2-digit'});date.textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,1000);
+async function w(){try{let d=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.422&longitude=-98.95&current=temperature_2m')).json();weather.textContent=Math.round(d.current.temperature_2m)+'° · Chimalhuacán'}catch(e){}}w();
+let photos=[];function show(){if(photos.length){photo0.src=photos[Math.floor(Math.random()*photos.length)]}}setInterval(show,15000);
+async function agentPhotos(){try{let d=await(await fetch('/photos.json')).json();photos=d.photos.map(n=>'/photo?name='+encodeURIComponent(n));show()}catch(e){}}agentPhotos();setInterval(agentPhotos,60000);
+function ask(){location.href='https://muse.ai/'}function ask2(t){location.href='https://muse.ai/?q='+encodeURIComponent(t)}
+async function refresh(){try{let d=await(await fetch('/metrics.json')).json();ram.textContent=Math.round(d.ram_pct)+'%';ramBar.style.width=d.ram_pct+'%';cpu.textContent=d.cpu_pct?Math.round(d.cpu_pct)+'%':'--';cpuBar.style.width=(d.cpu_pct||0)+'%'}catch(e){}}refresh();setInterval(refresh,3000);
+async function control(cmd,critical){if(critical&&!confirm('¿Seguro?'))return;let pin=localStorage.getItem('cs_pin')||prompt('PIN de emparejamiento');if(!pin)return;
+let r=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json','X-Command-Pin':pin},body:JSON.stringify({command:cmd,confirm:!!critical})});alert(r.ok?'Listo':'No se pudo, revisa el PIN')}
 async function sheet(gid){let t=await(await fetch('https://docs.google.com/spreadsheets/d/1Tb5okDt--hT_BTfzbghUOjp2fvmfMRlkSzRTHUCJ9DI/export?format=csv&gid='+gid)).text();return t.trim().split(/\n/).map(r=>r.split(','))}
-async function gc(){try{
-let ped=await sheet(1309947373);let rows=ped.slice(1).filter(r=>r.join('').trim()&&!/Entregado|Cancelado/i.test(r.join(',')));
-pedidos.innerHTML=rows.length?rows.map(r=>'<div style="padding:8px;border-bottom:1px solid #fff2"><b>'+r[1]+'</b> · '+r[2]+' '+r[3]+'<br><span class="muted">'+r.slice(4,9).join(' · ')+'</span></div>').join(''):'Sin pedidos pendientes';
-let fil=await sheet(710096515);let bajos=fil.slice(1).filter(r=>parseFloat(r[2])<=150);
-filamento.innerHTML=bajos.map(r=>'<div>'+r[0]+' <b>'+r[2]+' g</b><div class="gauge"><i style="width:'+Math.min(100,r[2]/10)+'%"></i></div></div>').join('')||'Todo bien';
-let ven=await sheet(0);let tot=0,vals=[];ven.slice(1).forEach(r=>{let v=parseFloat((r[4]||'').replace(/[^0-9.]/g,''));if(v){tot+=v;vals.push(v)}});
-ventasTotal.textContent='$'+tot.toLocaleString('es-MX');
-let c=ventasChart.getContext('2d');c.clearRect(0,0,320,140);let mx=Math.max(...vals,1);
-vals.slice(-12).forEach((v,i)=>{let h=v/mx*110;c.fillStyle='#1E5BFF';c.fillRect(10+i*25,130-h,18,h);c.fillStyle='#fff';c.fillText(v,10+i*25,125-h)});
-}catch(e){pedidos.textContent='Abre el panel desde tu PC para cargar pedidos en vivo'}}
-gc();setInterval(gc,60000);
+async function gc(){try{let ped=await sheet(1309947373);let rows=ped.slice(1).filter(r=>r.join('').trim()&&!/Entregado|Cancelado/i.test(r.join(',')));
+pedidos.innerHTML=rows.map(r=>'<div style="padding:8px;border-bottom:1px solid #fff2"><b>'+r[1]+'</b> · '+r[2]+' '+r[3]+'<br><span class="muted">'+r.slice(4,9).join(' · ')+'</span></div>').join('')||'Sin pedidos';
+let fil=await sheet(710096515);filamento.innerHTML=fil.slice(1).filter(r=>parseFloat(r[2])<=150).map(r=>'<div>'+r[0]+' <b>'+r[2]+' g</b><div class="gauge"><i style="width:'+Math.min(100,r[2]/10)+'%"></i></div></div>').join('');
+let ven=await sheet(0),tot=0,vals=[];ven.slice(1).forEach(r=>{let v=parseFloat((r[4]||'').replace(/[^0-9.]/g,''));if(v){tot+=v;vals.push(v)}});
+ventasTotal.textContent='$'+tot.toLocaleString('es-MX');let c=ventasChart.getContext('2d'),mx=Math.max(...vals,1);vals.slice(-10).forEach((v,i)=>{let h=v/mx*120;c.fillStyle='#1E5BFF';c.fillRect(10+i*30,145-h,20,h)});
+}catch(e){pedidos.textContent='Cargando desde tu PC…'}}gc();setInterval(gc,60000);
 </script></body></html>
