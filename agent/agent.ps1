@@ -55,6 +55,15 @@ if ($dlg.ShowDialog() -eq 'OK') { $dlg.SelectedPath | Set-Content (Join-Path $PS
       }
       $body = @{ok=$true; action=$action} | ConvertTo-Json
       $bytes = [Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
+    } elseif ($path -eq '/theme') {
+      $cfg=@{}; if(Test-Path $configFile){try{$cfg=Get-Content $configFile -Raw|ConvertFrom-Json}catch{}}
+      $cfg | Add-Member -NotePropertyName theme -NotePropertyValue $req.QueryString['c'] -Force
+      $cfg | Add-Member -NotePropertyName photoDir -NotePropertyValue $script:photoDir -Force
+      $cfg | ConvertTo-Json | Set-Content $configFile
+      $bytes=[Text.Encoding]::UTF8.GetBytes('{"ok":true}'); $res.ContentType='application/json'
+    } elseif ($path -eq '/config.json') {
+      $body='{}'; if(Test-Path $configFile){$body=Get-Content $configFile -Raw}
+      $bytes=[Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
     } elseif ($path -eq '/avatar.mp4') {
       $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'avatar.mp4')); $res.ContentType='video/mp4'
     } else {
