@@ -1,12 +1,14 @@
 # Gerry Command Station agent - local only 127.0.0.1:8766
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$photoDir = Join-Path $env:USERPROFILE 'Documents\phone box'
-if (-not (Test-Path $photoDir)) { $photoDir = Join-Path $env:USERPROFILE 'Pictures\GerryCommandStation' }
-New-Item -ItemType Directory -Force $photoDir | Out-Null
+$configFile = Join-Path $root 'config.json'
+$script:photoDir = Join-Path $env:USERPROFILE 'Documents\phone box'
+if (Test-Path $configFile) { try { $cfg=Get-Content $configFile -Raw|ConvertFrom-Json; if ($cfg.photoDir) { $script:photoDir=$cfg.photoDir } } catch {} }
+if (-not (Test-Path $script:photoDir)) { $script:photoDir = Join-Path $env:USERPROFILE 'Pictures\GerryCommandStation' }
+New-Item -ItemType Directory -Force $script:photoDir | Out-Null
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add('http://127.0.0.1:8766/')
 $listener.Start()
-Write-Host "Gerry Command Station en http://127.0.0.1:8766/ fotos: $photoDir"
+Write-Host "Gerry Command Station en http://127.0.0.1:8766/ fotos: $script:photoDir"
 while ($listener.IsListening) {
   $ctx = $listener.GetContext(); $req = $ctx.Request; $res = $ctx.Response
   try {
@@ -17,14 +19,24 @@ while ($listener.IsListening) {
       $body = @{time=(Get-Date -Format 'HH:mm'); ram_pct=$ram; cpu_temp=$null; gpu_temp=$null; fps=$null} | ConvertTo-Json
       $bytes = [Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
     } elseif ($path -eq '/photos.json') {
-      $names = @(Get-ChildItem $photoDir -File -Recurse | Where-Object { $_.Extension -match 'jpg|jpeg|png|webp|gif' } | ForEach-Object { $_.Name })
-      $body = @{photos=$names; folder=$photoDir} | ConvertTo-Json
+      $names = @(Get-ChildItem $script:photoDir -File -Recurse | Where-Object { $_.Extension -match 'jpg|jpeg|png|webp|gif' } | ForEach-Object { $_.Name })
+      $body = @{photos=$names; folder=$script:photoDir} | ConvertTo-Json
       $bytes = [Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
     } elseif ($path -eq '/photo') {
       $name = [IO.Path]::GetFileName($req.QueryString['name'])
-      $file = (Get-ChildItem $photoDir -File -Recurse | Where-Object Name -eq $name | Select-Object -First 1).FullName
+      $file = (Get-ChildItem $script:photoDir -File -Recurse | Where-Object Name -eq $name | Select-Object -First 1).FullName
       $bytes = [IO.File]::ReadAllBytes($file)
       $res.ContentType = if ($name -match 'png$') {'image/png'} elseif ($name -match 'webp$') {'image/webp'} else {'image/jpeg'}
+    } elseif ($path -eq '/choose-folder') {
+      Add-Type -AssemblyName System.Windows.Forms
+      $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+      $dlg.Description = 'Elige la carpeta de fotos para el porta retrato'
+      if ($dlg.ShowDialog() -eq 'OK') {
+        $script:photoDir = $dlg.SelectedPath
+        @{photoDir=$script:photoDir} | ConvertTo-Json | Set-Content $configFile
+      }
+      $body = @{folder=$script:photoDir} | ConvertTo-Json
+      $bytes = [Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
     } elseif ($path -eq '/avatar.mp4') {
       $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'avatar.mp4')); $res.ContentType='video/mp4'
     } else {
