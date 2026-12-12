@@ -24,9 +24,9 @@ input{width:100%;padding:11px;border-radius:12px;background:#0008;color:#fff;bor
 <main class="pg" id="pg0">
 <section class="card" style="grid-column:span 3;grid-row:span 6;padding:0"><img id="photo0" alt="Porta retrato"></section>
 <section class="card" style="grid-column:span 4;grid-row:span 3"><div class="muted">DESKTOP-JJ54JI3</div><div id="clock" class="big">--:--</div><div id="date"></div><div id="weather" class="muted">Chimalhuacán</div></section>
-<section class="card" style="grid-column:span 5;grid-row:span 3"><div class="muted" style="color:#ff8c42;font-weight:900">SPOTIFY</div><h3>Ahora suena</h3><p class="muted" id="nowPlaying">Pídeme música y te la pongo en la PC</p><div class="btns"><button onclick="ask2('Pon música chida en Spotify')">Música chida</button><button onclick="location.href='https://open.spotify.com/'">Abrir Spotify</button></div></section>
+<section class="card" style="grid-column:span 5;grid-row:span 3"><div class="muted" style="color:#ff8c42;font-weight:900">SPOTIFY</div><h3>Ahora suena</h3><p class="muted" id="nowPlaying">Pídeme música y te la pongo en la PC</p><div class="btns"><button onclick="spotify('search','Queen Bohemian Rhapsody')">Música chida</button><button onclick="location.href='https://open.spotify.com/'">Abrir Spotify</button></div></section>
 <section class="card" style="grid-column:span 4;grid-row:span 1"><div class="btns4"><button>Files</button><button onclick="location.href='https://makerworld.com/'">MakerWorld</button><button onclick="ask()">Muse</button><button onclick="control('mute')">Mute</button></div></section>
-<section class="card" style="grid-column:span 5;grid-row:span 3"><h3>Cola Spotify</h3><p class="muted">Queen · Polymarchs · Michael Jackson</p><div class="btns"><button onclick="ask2('Pon Queen en Spotify')">Queen</button><button onclick="ask2('Pon Polymarchs en Spotify')">Polymarchs</button></div></section>
+<section class="card" style="grid-column:span 5;grid-row:span 3"><h3>Cola Spotify</h3><p class="muted">Queen · Polymarchs · Michael Jackson</p><div class="btns"><button onclick="spotify('search','Queen')">Queen</button><button onclick="spotify('search','Polymarchs')">Polymarchs</button></div></section>
 <section class="card" style="grid-column:span 4;grid-row:span 2"><div style="display:flex;gap:12px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()"></video><div><b>Hola, Gerry</b><div class="muted">Tócame para hablar</div></div></div><div class="btns" style="margin-top:8px"><button onclick="control('lock')">Bloquear</button><button onclick="control('screen_off')">Apagar pantalla</button></div></section>
 </main>
 <main class="pg" id="pg1" style="display:none">
@@ -35,7 +35,7 @@ input{width:100%;padding:11px;border-radius:12px;background:#0008;color:#fff;bor
 <section class="card" style="grid-column:span 4;grid-row:span 6"><h3>VENTAS</h3><canvas id="ventasChart" width="320" height="160"></canvas><div id="ventasTotal" class="big">--</div><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Catálogo</button></section>
 </main>
 <main class="pg" id="pg2" style="display:none">
-<section class="card" style="grid-column:span 6;grid-row:span 6"><h3>Control de medios</h3><div class="btns"><button onclick="ask2('Pausa Spotify')">Pausa</button><button onclick="ask2('Siguiente canción en Spotify')">Siguiente</button><button onclick="control('mute')">Mute</button><button onclick="ask2('Pon música chida en Spotify')">Música chida</button></div></section>
+<section class="card" style="grid-column:span 6;grid-row:span 6"><h3>Control de medios</h3><div class="btns"><button onclick="spotify('play_pause')">Pausa</button><button onclick="spotify('next')">Siguiente</button><button onclick="control('mute')">Mute</button><button onclick="spotify('search','Queen Bohemian Rhapsody')">Música chida</button></div></section>
 <section class="card" style="grid-column:span 6;grid-row:span 3"><h3>Cola Spotify</h3><p class="muted">Pídeme qué poner</p></section>
 <section class="card" style="grid-column:span 6;grid-row:span 3"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()"></video> <b>Habla conmigo</b></section>
 </main>
@@ -82,8 +82,8 @@ rec.onresult=e=>{let t=[...e.results].map(r=>r[0].transcript).join('');voiceText
 if(e.results[e.results.length-1].isFinal)handleVoice(t.toLowerCase())};
 rec.onerror=()=>voiceText.textContent='No te escuché, tócame otra vez';rec.start()}
 function handleVoice(t){
-if(t.includes('queen')){speak('Va, te pongo Queen');setTimeout(()=>ask2('Pon Queen en Spotify'),900);return}
-if(t.includes('polymarch')||t.includes('música')||t.includes('musica')){speak('Va, música chida');setTimeout(()=>ask2('Pon música chida en Spotify'),900);return}
+if(t.includes('queen')){speak('Va, te pongo Queen');setTimeout(()=>spotify('search','Queen'),900);return}
+if(t.includes('polymarch')||t.includes('música')||t.includes('musica')){speak('Va, música chida');setTimeout(()=>spotify('search','Queen Bohemian Rhapsody'),900);return}
 if(t.includes('pedido')){closeVoice();page(1,document.querySelectorAll('.tabs button')[1]);speak('Aquí están tus pedidos');return}
 if(t.includes('venta')){closeVoice();page(1,document.querySelectorAll('.tabs button')[1]);speak('Aquí están tus ventas');return}
 if(t.includes('bloquea')){speak('Bloqueando');control('lock');return}
@@ -103,9 +103,11 @@ let curPage=0,tx=0;
 function goPage(n){curPage=Math.max(0,Math.min(4,n));page(curPage,document.querySelectorAll('.tabs button')[curPage])}
 document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 document.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)goPage(curPage+(dx<0?1:-1))},{passive:true});
-function theme(c){document.documentElement.style.setProperty('--accent',c);localStorage.setItem('cs_accent',c)}
+function theme(c){document.documentElement.style.setProperty('--accent',c);localStorage.setItem('cs_accent',c);document.body.style.background='radial-gradient(900px 500px at 80% 0,'+c+'66,transparent),linear-gradient(135deg,#000,'+c+'55,#000)';document.querySelectorAll('button').forEach(b=>b.style.background=c)}
 theme(localStorage.getItem('cs_accent')||'#1E5BFF');
 async function openSettings(){settings.style.display='grid';try{let d=await(await fetch('/photos.json')).json();folderInfo.textContent='Carpeta: '+d.folder+' · '+d.photos.length+' fotos'}catch(e){folderInfo.textContent='Agente no responde, corre la linea de instalacion'}}
 async function chooseFolder(){folderInfo.textContent='Elige la carpeta en la ventana que se abrio en tu PC…';
 try{let d=await(await fetch('/choose-folder',{method:'POST'})).json();folderInfo.textContent='Carpeta: '+d.folder;agentPhotos()}catch(e){folderInfo.textContent='No se pudo abrir el selector en la PC'}}
+
+async function spotify(action,q){try{await fetch('/spotify?action='+action+(q?'&q='+encodeURIComponent(q):''));let n=document.getElementById('nowPlaying');if(n)n.textContent=q?('Buscando en Spotify: '+q):'Spotify: '+action}catch(e){alert('Agente no responde, actualiza con la linea')}}
 </script></body></html>
