@@ -73,9 +73,9 @@ async function agentPhotos(){try{let d=await(await fetch('/photos.json')).json()
 function ask(){openVoice()}
 function closeVoice(){voiceOverlay.style.display='none';try{rec&&rec.stop()}catch(e){}}
 let rec;
-function speak(t){voiceText.textContent=t;let u=new SpeechSynthesisUtterance(t);u.lang='es-MX';speechSynthesis.speak(u)}
+function speak(t){voiceText.textContent=t;if(window.AndroidVoice){AndroidVoice.speak(t);return}let u=new SpeechSynthesisUtterance(t);u.lang='es-MX';speechSynthesis.speak(u)}
 function openVoice(){voiceOverlay.style.display='grid';voiceTitle.textContent='Te escucho, Gerry…';voiceText.textContent='Habla ahora';
-let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(window.AndroidVoice){AndroidVoice.start();return} let R=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!R){voiceText.textContent='Este cel no deja dictado en WebView, escríbeme tocando Preguntar';return}
 rec=new R();rec.lang='es-MX';rec.interimResults=true;
 rec.onresult=e=>{let t=[...e.results].map(r=>r[0].transcript).join('');voiceText.textContent=t;
@@ -103,11 +103,14 @@ let curPage=0,tx=0;
 function goPage(n){curPage=Math.max(0,Math.min(4,n));page(curPage,document.querySelectorAll('.tabs button')[curPage])}
 document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 document.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)goPage(curPage+(dx<0?1:-1))},{passive:true});
-function theme(c){document.documentElement.style.setProperty('--accent',c);localStorage.setItem('cs_accent',c);document.body.style.background='radial-gradient(900px 500px at 80% 0,'+c+'66,transparent),linear-gradient(135deg,#000,'+c+'55,#000)';document.querySelectorAll('button').forEach(b=>b.style.background=c)}
+function theme(c){document.documentElement.style.setProperty('--accent',c);localStorage.setItem('cs_accent',c);fetch('/theme?c='+encodeURIComponent(c)).catch(()=>{});document.body.style.background='radial-gradient(900px 500px at 80% 0,'+c+'66,transparent),linear-gradient(135deg,#000,'+c+'55,#000)';document.querySelectorAll('button').forEach(b=>b.style.background=c)}
 theme(localStorage.getItem('cs_accent')||'#1E5BFF');
 async function openSettings(){settings.style.display='grid';try{let d=await(await fetch('/photos.json')).json();folderInfo.textContent='Carpeta: '+d.folder+' · '+d.photos.length+' fotos'}catch(e){folderInfo.textContent='Agente no responde, corre la linea de instalacion'}}
 async function chooseFolder(){folderInfo.textContent='Elige la carpeta en la ventana que se abrio en tu PC…';
 try{let d=await(await fetch('/choose-folder',{method:'POST'})).json();folderInfo.textContent='Carpeta: '+d.folder;agentPhotos()}catch(e){folderInfo.textContent='No se pudo abrir el selector en la PC'}}
 
 async function spotify(action,q){try{await fetch('/spotify?action='+action+(q?'&q='+encodeURIComponent(q):''));let n=document.getElementById('nowPlaying');if(n)n.textContent=q?('Buscando en Spotify: '+q):'Spotify: '+action}catch(e){alert('Agente no responde, actualiza con la linea')}}
+
+async function pollTheme(){try{let d=await(await fetch('/config.json')).json();if(d.theme&&d.theme!==localStorage.getItem('cs_accent'))theme(d.theme)}catch(e){}}
+setInterval(pollTheme,2000);pollTheme();
 </script></body></html>
