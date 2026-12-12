@@ -30,6 +30,8 @@ class MainActivity : Activity() {
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
+        web.settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
+        web.clearCache(true)
         web.webViewClient = object : WebViewClient() {
             override fun onReceivedError(v: WebView, req: WebResourceRequest, err: WebResourceError) {
                 if (req.isForMainFrame) handler.postDelayed({ web.loadUrl(URL) }, 5000)
