@@ -28,20 +28,39 @@ while ($listener.IsListening) {
       $bytes = [IO.File]::ReadAllBytes($file)
       $res.ContentType = if ($name -match 'png$') {'image/png'} elseif ($name -match 'webp$') {'image/webp'} else {'image/jpeg'}
     } elseif ($path -eq '/choose-folder') {
-      Add-Type -AssemblyName System.Windows.Forms
-      $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-      $dlg.Description = 'Elige la carpeta de fotos para el porta retrato'
-      if ($dlg.ShowDialog() -eq 'OK') {
-        $script:photoDir = $dlg.SelectedPath
+      $picker = Join-Path $root 'picker.ps1'
+      @'
+Add-Type -AssemblyName System.Windows.Forms
+$dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+$dlg.Description = 'Elige la carpeta de fotos para el porta retrato'
+if ($dlg.ShowDialog() -eq 'OK') { $dlg.SelectedPath | Set-Content (Join-Path $PSScriptRoot 'folder.txt') }
+'@ | Set-Content $picker
+      Remove-Item (Join-Path $root 'folder.txt') -ErrorAction SilentlyContinue
+      Start-Process powershell -ArgumentList '-STA','-NoProfile','-ExecutionPolicy','Bypass','-File',$picker -Wait
+      if (Test-Path (Join-Path $root 'folder.txt')) {
+        $script:photoDir = (Get-Content (Join-Path $root 'folder.txt') -Raw).Trim()
         @{photoDir=$script:photoDir} | ConvertTo-Json | Set-Content $configFile
       }
       $body = @{folder=$script:photoDir} | ConvertTo-Json
+      $bytes = [Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
+    } elseif ($path -eq '/spotify') {
+      $action = $req.QueryString['action']; $q = $req.QueryString['q']
+      Add-Type -AssemblyName System.Windows.Forms
+      switch ($action) {
+        'play_pause' { [System.Windows.Forms.SendKeys]::SendWait([char]179) }
+        'next' { [System.Windows.Forms.SendKeys]::SendWait([char]176) }
+        'prev' { [System.Windows.Forms.SendKeys]::SendWait([char]177) }
+        'search' { Start-Process ("spotify:search:" + [uri]::EscapeDataString($q)) }
+        default { Start-Process 'spotify:' }
+      }
+      $body = @{ok=$true; action=$action} | ConvertTo-Json
       $bytes = [Text.Encoding]::UTF8.GetBytes($body); $res.ContentType='application/json'
     } elseif ($path -eq '/avatar.mp4') {
       $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'avatar.mp4')); $res.ContentType='video/mp4'
     } else {
       $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'index.html')); $res.ContentType='text/html; charset=utf-8'
     }
+    $res.Headers.Add('Cache-Control','no-store')
     $res.OutputStream.Write($bytes,0,$bytes.Length)
   } catch { $res.StatusCode=500 }
   $res.Close()
