@@ -33,7 +33,7 @@ input{width:100%;padding:13px;border-radius:14px;border:1px solid #fff3;backgrou
 <main class="grid pg" id="pg1" style="display:none">
 <section class="card ai"><h3>Pedidos</h3><div id="pedidos" class="muted">Cargando pedidos…</div></section>
 <section class="card"><h3>Filamento bajo</h3><div id="filamento" class="muted">Cargando…</div></section>
-<section class="card"><h3>Ventas / Catálogo</h3><div class="btns"><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Catálogo</button><button onclick="ask2('¿Cómo van las ventas?')">Ventas</button><button>Bambu Studio</button><button>MakerWorld</button></div></section>
+<section class="card"><h3>Ventas</h3><canvas id="ventasChart" width="320" height="140"></canvas><div id="ventasTotal" class="big">--</div></section><section class="card"><h3>Catálogo</h3><div class="btns"><button onclick="location.href='https://gerrycreative.github.io/catalogo-gerry-creative/'">Catálogo</button><button onclick="ask2('¿Cómo van las ventas?')">Ventas</button><button>Bambu Studio</button><button>MakerWorld</button></div></section>
 </main>
 <main class="grid pg" id="pg2" style="display:none">
 <section class="card ai"><div style="display:flex;gap:16px;align-items:center"><video class="orb" src="avatar.mp4" autoplay muted loop playsinline onclick="ask()" title="Hablar con Muse"></video><div><div class="big">Hola, Gerry</div><div class="muted">Soy tu asistente. Pregúntame por voz o texto.</div></div></div>
@@ -75,4 +75,17 @@ let pin=localStorage.getItem('cs_pin')||prompt('PIN de emparejamiento (está en 
 if(!pin)return;let r=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json','X-Command-Pin':pin},
 body:JSON.stringify({command:cmd,confirm:!!critical})});
 if(r.ok){localStorage.setItem('cs_pin',pin);ans.textContent='Listo: '+cmd}else{localStorage.removeItem('cs_pin');ans.textContent='No se pudo: '+(await r.json()).error}}
+
+async function sheet(gid){let t=await(await fetch('https://docs.google.com/spreadsheets/d/1Tb5okDt--hT_BTfzbghUOjp2fvmfMRlkSzRTHUCJ9DI/export?format=csv&gid='+gid)).text();return t.trim().split(/\n/).map(r=>r.split(','))}
+async function gc(){try{
+let ped=await sheet(1309947373);let rows=ped.slice(1).filter(r=>r.join('').trim()&&!/Entregado|Cancelado/i.test(r.join(',')));
+pedidos.innerHTML=rows.length?rows.map(r=>'<div style="padding:8px;border-bottom:1px solid #fff2"><b>'+r[1]+'</b> · '+r[2]+' '+r[3]+'<br><span class="muted">'+r.slice(4,9).join(' · ')+'</span></div>').join(''):'Sin pedidos pendientes';
+let fil=await sheet(710096515);let bajos=fil.slice(1).filter(r=>parseFloat(r[2])<=150);
+filamento.innerHTML=bajos.map(r=>'<div>'+r[0]+' <b>'+r[2]+' g</b><div class="gauge"><i style="width:'+Math.min(100,r[2]/10)+'%"></i></div></div>').join('')||'Todo bien';
+let ven=await sheet(0);let tot=0,vals=[];ven.slice(1).forEach(r=>{let v=parseFloat((r[4]||'').replace(/[^0-9.]/g,''));if(v){tot+=v;vals.push(v)}});
+ventasTotal.textContent='$'+tot.toLocaleString('es-MX');
+let c=ventasChart.getContext('2d');c.clearRect(0,0,320,140);let mx=Math.max(...vals,1);
+vals.slice(-12).forEach((v,i)=>{let h=v/mx*110;c.fillStyle='#1E5BFF';c.fillRect(10+i*25,130-h,18,h);c.fillStyle='#fff';c.fillText(v,10+i*25,125-h)});
+}catch(e){pedidos.textContent='Abre el panel desde tu PC para cargar pedidos en vivo'}}
+gc();setInterval(gc,60000);
 </script></body></html>
