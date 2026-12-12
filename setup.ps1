@@ -16,12 +16,17 @@ Write-Host 'Hash verificado.' -ForegroundColor Green
 Invoke-WebRequest "$raw/index.html" -OutFile "$dir\index.html"
 Invoke-WebRequest "$raw/avatar.mp4" -OutFile "$dir\avatar.mp4"
 Invoke-WebRequest "$raw/agent/agent.ps1" -OutFile "$dir\agent.ps1"
-$adb=Get-Command adb -ErrorAction SilentlyContinue
-if (-not $adb) { Write-Host 'Falta ADB. Instala Android Platform Tools y vuelve a correr la linea.' -ForegroundColor Yellow; Start-Process 'https://developer.android.com/tools/releases/platform-tools'; return }
-adb devices
+$adbCmd=Get-Command adb -ErrorAction SilentlyContinue
+if ($adbCmd) { $adb=$adbCmd.Source } else {
+  Write-Host 'Descargando ADB oficial de Google...' -ForegroundColor Cyan
+  Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile "$dir\platform-tools.zip"
+  Expand-Archive "$dir\platform-tools.zip" -DestinationPath $dir -Force
+  $adb="$dir\platform-tools\adb.exe"
+}
+& $adb devices
 Write-Host 'Instalando app en el cel viejo por USB...'
-adb install -r "$dir\command-station.apk"
-adb reverse tcp:8766 tcp:8766
+& $adb install -r "$dir\command-station.apk"
+& $adb reverse tcp:8766 tcp:8766
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"$dir\agent.ps1"
 Start-Sleep 2
 Start-Process 'http://127.0.0.1:8766/'
