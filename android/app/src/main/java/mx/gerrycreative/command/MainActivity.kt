@@ -3,6 +3,7 @@ package mx.gerrycreative.command
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -31,6 +32,10 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     inner class VoiceBridge {
         @JavascriptInterface fun start() { runOnUiThread { startListening() } }
+        @JavascriptInterface fun openMuse(query: String) { runOnUiThread {
+            val urls = listOf("hatch://chat?q=" + Uri.encode(query), "https://muse.ai/?q=" + Uri.encode(query))
+            for (u in urls) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))); return@runOnUiThread } catch (e: Exception) {} }
+        } }
         @JavascriptInterface fun speak(text: String) { tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "muse") }
     }
 
